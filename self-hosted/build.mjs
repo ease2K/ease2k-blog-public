@@ -9,7 +9,12 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 execFileSync(process.execPath, [resolve(here, '../scripts/build-award-thumbnails.mjs')], { cwd: resolve(here, '..'), stdio: 'inherit' });
 rmSync(resolve(here, 'build'), { recursive: true, force: true });
 await build({ configFile: resolve(here, 'vite.config.mjs') });
-await sharp(resolve(here, '../public/share-card.svg')).png().toFile(resolve(here, 'build/client/share-card.png'));
+// 分享卡片叠加站内共用标志，生成支持链接预览的独立 PNG。
+const shareLogo = await sharp(resolve(here, '../public/favicon.svg')).resize(164, 164).png().toBuffer();
+await sharp(resolve(here, '../public/share-card.svg'))
+    .composite([{ input: shareLogo, left: 147, top: 233 }])
+    .png()
+    .toFile(resolve(here, 'build/client/share-card.png'));
 await build({ configFile: false, publicDir: false, plugins: [], resolve: { alias: { '@': resolve(here, '..') } }, ssr: { noExternal: true }, build: { ssr: resolve(here, 'render.tsx'), outDir: resolve(here, 'build/ssr'), emptyOutDir: true, rolldownOptions: { output: { entryFileNames: 'render.mjs', chunkFileNames: 'assets/[name]-[hash].mjs' } } } });
 for (const name of ['server.mjs', 'owner-store.mjs', 'owner-http.mjs', 'setup-owner.mjs', 'media.mjs', 'public-pages.mjs', 'backup.mjs', 'backup-cli.mjs', 'series-store.mjs', 'resources.mjs', 'feeds.mjs', 'offsite-export.mjs']) cpSync(resolve(here, 'runtime', name), resolve(here, 'build', name));
 for (const name of ['writing', 'tags', 'series']) writeFileSync(resolve(here, 'build/' + name + '.mjs'), ts.transpileModule(readFileSync(resolve(here, '../lib/' + name + '.ts'), 'utf8'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText);
