@@ -1,5 +1,7 @@
 # ease2k 博客 · Node.js 版
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 后端入口在 `self-hosted/runtime/server.mjs`，站主工作台使用 Node.js 内置的 SQLite。启用工作台后建议另外设置本地试用密码。
 
 Java 后端可参阅 [Spring Boot 版](https://github.com/ease2K/ease2k-blog-springboot-public)。
