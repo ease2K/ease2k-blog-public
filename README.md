@@ -1,44 +1,40 @@
-# ease2k 博客 · Node.js 版
+# ease2k Blog · Node.js
+
+**English** | [简体中文](README.zh-CN.md)
 
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
-后端入口在 `self-hosted/runtime/server.mjs`，站主工作台使用 Node.js 内置的 SQLite。启用工作台后建议另外设置本地试用密码。
+Source code for a personal blog featuring public journal entries, technical articles, projects, programming contest awards and certificates, and Codeforces / AtCoder ratings and history charts. The interface supports Chinese and English, light and dark themes, article tables of contents, Markdown, and mathematical notation.
 
-Java 后端可参阅 [Spring Boot 版](https://github.com/ease2K/ease2k-blog-springboot-public)。
+Built with React, Vite, and Node.js. Public visitors see published content. A separate password-protected owner workspace is available through a configured HTTPS entry or an SSH tunnel.
 
-**简体中文** | [English](README.en.md)
+## Local development
 
-个人博客源码，包含公开日常、技术文章、项目、竞赛奖项与证书，以及 Codeforces / AtCoder Rating 和历史曲线。支持中英文、浅色与深色主题、文章目录、Markdown 和数学公式。
-
-项目使用 React、Vite 和 Node.js。公网展示公开内容；站主通过配置后的 HTTPS 入口或 SSH 隧道访问独立工作台，以密码登录后在线编辑。
-
-## 本地开发
-
-需要 Node.js >= 22.13。
+Requires Node.js >= 22.13.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-浏览器打开终端输出的本机地址（默认 http://127.0.0.1:5173） 。开发服务支持页面组件和样式热更新，公开内容与 Rating API 由本机 Node.js 服务提供。修改 `lib/content.ts`、日常或教程数据后，重启开发服务。
+Open the local URL printed in the terminal, normally http://127.0.0.1:5173. The development server supports hot updates for page components and styles. A local Node.js service provides the public-content and rating APIs. Restart the development server after changing `lib/content.ts`, journal data, or tutorial data.
 
-## 构建与运行
+## Build and run
 
 ```bash
 npm run build
 npm start
 ```
 
-启动后访问 http://localhost:3000 。服务默认监听本机地址；部署时由 Nginx 转发。可通过 `PORT` 和 `BLOG_ORIGIN` 设置监听端口与服务接受的 Host，二者需与反向代理配置一致。
+Open http://localhost:3000. The server listens on the loopback interface; production deployments use Nginx as a reverse proxy. Use `PORT` and `BLOG_ORIGIN` to configure the listening port and the Host accepted by the server. These values must match the reverse proxy configuration.
 
-## 站主在线编辑
+## Owner workspace
 
-工作台入口为 `/_owner`，不会出现在公开导航中。未配置公网入口时仅允许本机或 SSH 隧道访问；配置 HTTPS 域名后，可从网站页脚昵称进入同一域名下的安全工作台。
+The unlisted workspace is available at `/_owner`. Without a public entry configured, it accepts loopback or SSH-tunnel connections only. Once an HTTPS domain is configured, the footer nickname opens the secure workspace on the same domain.
 
-如果网站已经使用 HTTPS 域名，可按 [站主工作台说明](self-hosted/OWNER.md) 运行 `configure-owner-domain.sh`，把工作台与网站统一到同一个 HTTPS 来源。脚本复用现有证书，停用旧 HTTP IP 登录，并保存后续部署需要保留的公开来源配置。
+If the site already uses an HTTPS domain, follow the [owner guide](self-hosted/OWNER.md) to run `configure-owner-domain.sh`. The script reuses the current certificate, disables the old HTTP IP login, and preserves the HTTPS public origin for future deployments.
 
-本机试用：
+To try it locally:
 
 ```bash
 npm run build
@@ -46,61 +42,61 @@ npm run owner:setup
 npm start
 ```
 
-在终端设置至少 12 位密码，输入不会显示。随后打开 http://localhost:3000/_owner 登录。密码只保存为加盐哈希，不要写入源码、环境示例或提交记录。
+Set a password of at least 12 characters in the interactive terminal, then open http://localhost:3000/_owner. Password input is hidden and only a salted hash is stored. Never commit passwords or runtime credentials.
 
-服务器首次设置和 SSH 隧道方法见 [站主工作台说明](self-hosted/OWNER.md)。工作台支持 Markdown 编辑和预览、草稿、发布、修改记录、回收站及 JSON 备份导出。首次发布时由服务器自动记录发布时间，按北京时间显示到分钟；保存草稿不会确定发布时间，后续编辑或重新发布保留原时间。
+See the [owner workspace guide (Chinese)](self-hosted/OWNER.md) for server setup and tunnel instructions. The workspace supports Markdown editing and previews, drafts, publishing, revision history, recoverable deletion, and JSON backup exports. Publication times use Beijing time.
 
-技术主题包含 Java、MySQL、HTML、CSS 和 JavaScript。发布文章时填写对应标签即可自动归类，`JS` 也会归入 JavaScript；首页仍隐藏空主题分区。
+Online content and credentials are stored outside release directories: `self-hosted/data/editor/` locally and `/var/lib/ease2k-blog/editor/` on the server. Deployments preserve this data. Online edits are not automatically pushed to GitHub; export backups or back up the server data directory regularly.
 
-常用标签随站点语言切换显示，中英文对应写法共用筛选条件，并支持中英文搜索。技术名称和未收录的自定义标签保留原文。
+## Reading and publishing
 
-在线内容、草稿和认证信息保存在独立数据目录，默认本机路径为 `self-hosted/data/editor/`，服务器为 `/var/lib/ease2k-blog/editor/`。它们不会随代码重新部署而覆盖，也不会自动提交到 GitHub。请定期导出备份或备份服务器数据目录。
+Lists use a lightweight index; article bodies load separately, and full-text search runs against published content on the server. Public pages include rendered HTML, per-article descriptions, sharing cards, structured data, a sitemap, and meaningful 404 responses. Drafts and owner APIs stay excluded.
 
-## 阅读与发布体验
+The owner workspace provides private autosaved editing copies, browser recovery, image upload/paste/drop, generated excerpts, and estimated reading time. Changes go public only when explicitly published. Installation sets up daily backups of SQLite, authentication configuration, and images, with checksum and restoration checks. See the [owner guide](self-hosted/OWNER.md) and [backup and restore guide](self-hosted/BACKUP.md).
 
-卡片、按钮、输入框和弹层使用连续圆角，保留各组件原有的半径层级。支持 `corner-shape` 的浏览器直接使用 `superellipse(1.5)`，其他浏览器按需加载 Hyperellipse 兼容模块；加载失败时保留普通圆角。兼容模式下，渐变与裁切容器省略部分阴影，非均匀强调描边及获得键盘焦点的原生表单控件保留普通圆角，以保证边框和焦点提示完整。
+## Learning series, interactive examples, and code reading
 
-列表使用轻量摘要接口，单篇正文按需读取，搜索由服务器检索已发布内容。公开页面预渲染 HTML，文章提供独立描述、分享卡片、结构化数据；不存在或未发布的文章返回 404，`/sitemap.xml` 仅列出公开内容，`/robots.txt` 排除后台接口。
+`/series` groups published chapters into ordered learning paths, including the existing C++ STL introduction. The owner workspace edits series titles, descriptions, slugs, and chapter order. Each article can attach one HTML/CSS/JavaScript example, run only after the reader clicks Run in an isolated preview. Reader edits stay local. Code blocks support on-demand syntax highlighting, optional line numbers, folding, and highlighted lines such as `{2,4-6}`; copying preserves the complete original code. See the [owner guide](self-hosted/OWNER.md).
 
-工作台支持自动编辑草稿及浏览器恢复副本、图片上传/粘贴/拖放、自动摘要与阅读时长。发布文章仍需手动点击确认。安装时同时配置每日自动备份，包含数据库、站主配置和图片，并验证恢复。详见 [工作台说明](self-hosted/OWNER.md) 和 [备份恢复说明](self-hosted/BACKUP.md)。
+## Edit content
 
-## 学习专栏、交互示例和代码阅读
-
-`/series` 展示按顺序阅读的系列，已有 C++ STL 入门专栏。后台可设置系列标题、介绍、地址及章节顺序，公开目录只包含已发布章节。文章可附加一组 HTML、CSS、JavaScript 在线示例，读者点击运行后在隔离预览中交互；编辑内容不会改写原文章。代码块支持按需语法高亮、行号、长代码折叠及 `{2,4-6}` 重点行，复制保留完整原始代码。具体写法见 [站主说明](self-hosted/OWNER.md)。
-
-## 修改内容
-
-| 内容 | 文件或目录 |
+| Content | File or directory |
 | --- | --- |
-| 公开日常 | `lib/journal.json` |
-| 文章、项目、个人介绍、奖项元数据 | `lib/content.ts` |
-| 竞赛教程原稿 | `content/competitions/` |
-| 已脱敏证书和缩略图 | `public/awards/` |
-| 页面布局 | `components/blog.tsx` |
-| 页面样式 | `styles/globals.css` |
-| Rating 数据与历史获取 | `lib/ratings.mjs` |
+| Public journal entries | `lib/journal.json` |
+| Articles, projects, profile, and award metadata | `lib/content.ts` |
+| Programming contest tutorial sources | `content/competitions/` |
+| Redacted certificates and thumbnails | `public/awards/` |
+| Page layout | `components/blog.tsx` |
+| Styles | `styles/globals.css` |
+| Rating data and history fetching | `lib/ratings.mjs` |
 
-文章的 `date` 建议使用带时区的 ISO 8601 时间，例如 `2026-10-30T19:30:00+08:00`。列表和详情页按北京时间展示到分钟；只填写日期的记录保留日期显示。
+Technology topics include Java, MySQL, HTML, CSS, and JavaScript. Published articles are grouped by their tags; matching is case-insensitive, and JS is also recognized as JavaScript. Empty home-page sections stay hidden.
 
-修改教程原稿后，执行 `node scripts/import-competition-tutorials.mjs` 更新教程数据。
+Common tag labels follow the selected site language. Matching Chinese and English spellings share one filter and can be searched in either language. Technical names and custom tags outside the translation dictionary keep their original text.
 
-## 打包部署
+The owner workspace records the server time automatically on first publication and displays it to the minute in Beijing time (UTC+8). Saving a draft does not set its publication time. Later edits, unpublishing, and republishing preserve the original publication time.
+
+Use an ISO 8601 timestamp with a time zone for an entry’s `date`, such as `2026-10-30T19:30:00+08:00`. Lists and detail pages display the time to the minute in Beijing time (UTC+8). Date-only records retain a date-only display.
+
+After editing tutorial sources, run `node scripts/import-competition-tutorials.mjs` to update the tutorial data.
+
+## Package for deployment
 
 ```bash
 npm run package
 ```
 
-部署包生成于 `outputs/ease2k-blog-linux.tar.gz`，附带 SHA-256 校验文件。具体上传、更新和服务检查步骤见 [自建服务器部署说明](self-hosted/README.md)。
+The deployment archive is written to `outputs/ease2k-blog-linux.tar.gz`, together with a SHA-256 checksum file. See the [self-hosted deployment guide (Chinese)](self-hosted/README.md) for upload, update, and service verification instructions.
 
-## 仓库内容与本地备份
+## Repository contents and local backups
 
-仓库保留源码、依赖锁文件、公开内容、已脱敏图片及部署脚本。环境变量、密钥、数据库文件、证书原图、构建产物、部署包、浏览器日志和测试截图均应留在仓库之外。
+The repository contains source code, the dependency lockfile, public content, redacted images, and deployment scripts. Keep environment files, keys, database files, original certificates, generated builds, deployment archives, browser logs, and test screenshots outside version control.
 
-证书原图位于本地 `work/certificate-originals/`，不会上传。只有持有这些原图时才运行 `scripts/redact-certificates.mjs`；正常构建直接使用仓库内已脱敏图片。
+Original certificates are kept locally in `work/certificate-originals/` and are excluded from uploads. Run `scripts/redact-certificates.mjs` only when those originals are available. Normal builds use the redacted images already included in the repository.
 
-新增忽略规则不能清除旧提交中的文件；提交前应同时检查暂存区和历史记录。数据库及原图需要另行备份。
+Adding ignore rules does not remove files from earlier commits. Check both staged files and commit history before pushing. Back up databases and original images separately.
 
-## 验证
+## Validation
 
 ```bash
 npm run check
@@ -111,40 +107,35 @@ npm run test:improvements
 npm run test:learning
 ```
 
-`npm test` 需要先执行构建；测试公开接口、证书、私密内容隔离和只读限制。安装 Nginx 后，可用 `NGINX_BIN=/path/to/nginx npm run test:nginx` 检查反向代理脚本。
+Build the project before running `npm test`. It checks public APIs, certificates, private-data isolation, and read-only restrictions. With Nginx installed, run `NGINX_BIN=/path/to/nginx npm run test:nginx` to check the reverse proxy script.
 
-随包内容作为初始数据，在线修改使用 Node.js 内置 SQLite 持久化，不需要另装数据库服务或第三方托管配置。
+Bundled files provide initial content. Online edits are persisted with Node.js’s built-in SQLite support; no separate database server or third-party hosting configuration is required.
 
-## 平台账号
+## Profiles
 
 - [GitHub](https://github.com/ease2K)
 - [Codeforces](https://codeforces.com/profile/ease2kk)
 - [AtCoder](https://atcoder.jp/users/ease2k)
 
-## 源码与内容使用说明
+## Source code and content usage
 
-本仓库中 ease2k 有权授权的原创软件及相关技术文档采用 [MITNC-1.0](LICENSE)。其他内容的使用范围见 [使用说明](USAGE.md)。原创文章、日常、证书图片及第三方素材各自保留相应权利，源码公开不表示这些内容可以整体转载或替换署名后发布。
+Original software and related technical documentation owned by ease2k are licensed under [MITNC-1.0](LICENSE). See the [usage notice (Chinese)](USAGE.md) for the scope and other uses. Original articles, journal entries, certificate images, and third-party materials retain their respective rights. Publishing the source code does not grant blanket permission to republish those materials or change their attribution.
 
-## 搜索、专栏与订阅
 
-支持命中摘要与文章内定位、独立专栏管理及章节排序、带引用保护的图片资源库，以及全站/技术/专栏 RSS。页脚“订阅更新”进入 `/subscribe`。服务器每日备份可拉取至 Mac 独立保存，并检查失败、过期和磁盘空间；配置见 [备份说明](self-hosted/BACKUP.md)。
+## Search, series, media, and feeds
 
-## 首页、阅读进度与项目记录
+Search includes matching snippets and in-article navigation. The owner workspace manages series metadata, covers, chapter order, and reusable images with reference protection and recoverable trash. `/subscribe` lists all-post, technical, and per-series RSS feeds. Daily server snapshots can be pulled to a separate Mac, verified and restore-tested, with failure, freshness, and disk-space checks. See the [backup guide](self-hosted/BACKUP.md).
 
-首页使用手动精选、最近更新、正在开发的项目和主题入口，完整条目在各区之间去重。工作台的“首页推荐、项目展示与文章维护”可以勾选精选；首页最多展示三篇，最近更新排除已展示的精选与项目。
 
-文章和专栏会自动记录阅读百分比、段落与段内位置，再次打开未读完的文章时自动恢复；目录锚点和搜索定位优先。页面可见至少 5 秒，且文末在视口内停留至少 1.5 秒后自动标记已读，无需手动操作；这是滚动位置推断，不代表实际理解程度。首页提供继续阅读，已读文章可重新阅读。进度兼容原有 `ease2k:reading:v1` 数据，仅保存在当前浏览器，不要求注册，也不跨设备同步。存储不可用时显示提示并保留本页会话内进度；删除或转为私密的章节不会计入公开专栏进度。
+## On-device article translation
 
-项目可以维护开发状态、技术栈、实际截图、解决的问题、完成成果、项目源码与在线入口。截图可以从本机上传；未发布项目的独占截图只允许站主读取，发布后可见，图片引用和替换沿用资源库保护。内置博客项目使用 `public/projects/personal-blog.webp` 中的本地实际截图。
+The owner workspace supports Chinese–English translation using desktop Chrome’s built-in Translator API. Titles, summaries, and Markdown are previewed before application to a private editing draft. Code, mathematics, and link destinations are preserved. Language packs may need an initial download; no translation API key is required. Review translations before publication. See the [owner guide](self-hosted/OWNER.md).
 
-文章保持首次发布时间，普通保存和编辑草稿不改变公开更新时间。站主勾选“本次发布记录为实质更新”并填写说明后，服务器生成 `modifiedAt`；客户端传入的时间不会作为更新时间。文章页、结构化数据和站点地图同步展示该信息。文章可注明示例环境，并通过带文章地址和版本的 GitHub Issues 链接提交纠错，也可复制纠错信息自行补充。
 
-相关验证：`npm run test:experience`，以及浏览器中的专栏阅读、刷新恢复和禁用本地存储场景。
+## Owner entrance
 
-## 本机文章翻译
+The footer nickname opens the online owner workspace without a local SSH tunnel. Login offers an optional 30-day remembered device. HTTPS is supported by default; HTTP requires explicit acceptance of plaintext transmission and unavailable on-device translation. Password checks, CSRF, logout revocation and private drafts remain. See the [owner guide](self-hosted/OWNER.md).
 
-站主工作台支持桌面 Chrome 本机中英文互译。标题、摘要和 Markdown 正文生成后先预览，再应用到私有编辑草稿；代码、公式和链接地址保留。首次使用需准备语言包，不需要翻译 API 密钥。详见 [站主说明](self-hosted/OWNER.md)。
+## Automatic reading progress
 
-## 站主入口
-
-点击页脚昵称进入在线站主工作台，无需本机 SSH。登录时可选记住设备 30 天。默认支持 HTTPS；站主明确接受明文传输与本机翻译不可用的限制后，可按 [站主说明](self-hosted/OWNER.md) 启用 HTTP。密码、CSRF、退出撤销和私有草稿保护仍保留。
+Articles and series automatically save reading percentage and paragraph position in `ease2k:reading:v1`. Unfinished articles resume automatically; explicit anchors and search locations take priority. Completion is inferred after at least five seconds of visible reading and a 1.5-second pause with the article end in view. The homepage offers continued reading, and completed articles can be restarted. Progress stays in this browser, requires no account and does not sync between devices. Existing records remain compatible; unavailable storage falls back to this page session.
